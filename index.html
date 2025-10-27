@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydroSphere Lab 2.0 — Working Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at top left, #00111c, #00293f, #00384d);
+    color: #e8f9ff;
+    margin: 0;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 15px;
+    background: linear-gradient(90deg, #00c3ff, #006aa7);
+    color: white;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.4);
+  }
+
+  header h1 { font-size: 2.8em; margin-bottom: 0; }
+  header p { margin-top: 5px; font-size: 1.1em; opacity: 0.9; }
+
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 30px;
+    gap: 30px;
+  }
+
+  .panel {
+    background: rgba(255,255,255,0.07);
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(0,255,255,0.15);
+    padding: 25px;
+    flex: 1 1 420px;
+    backdrop-filter: blur(10px);
+  }
+
+  .panel h2 {
+    text-align: center;
+    color: #00e5ff;
+    text-shadow: 0 0 10px #00e5ff;
+    margin-bottom: 10px;
+  }
+
+  label {
+    display: block;
+    margin-top: 15px;
+    font-weight: 600;
+    color: #a8ffff;
+  }
+
+  input[type=range] {
+    width: 100%;
+    margin: 5px 0 10px;
+    accent-color: #00e5ff;
+  }
+
+  .value {
+    float: right;
+    font-weight: bold;
+    color: #00e5ff;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    margin-top: 25px;
+    padding: 14px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    color: white;
+    box-shadow: 0 0 15px rgba(0,255,255,0.3);
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: linear-gradient(90deg, #00eaff, #00c6ff);
+    box-shadow: 0 0 25px rgba(0,255,255,0.6);
+  }
+
+  .pod-visual {
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    margin: 20px auto;
+    background: radial-gradient(circle at 35% 35%, #aeefff, #0077aa);
+    box-shadow: 0 0 50px rgba(0,255,255,0.5);
+    transition: all 0.7s ease;
+    position: relative;
+  }
+
+  .pod-visual::after {
+    content: '';
+    position: absolute;
+    top: 12%;
+    left: 12%;
+    width: 76%;
+    height: 76%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.5), transparent);
+    filter: blur(10px);
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 25px rgba(0,255,255,0.3);}
+    50% { transform: scale(1.05); box-shadow: 0 0 50px rgba(0,255,255,0.6);}
+    100% { transform: scale(1); box-shadow: 0 0 25px rgba(0,255,255,0.3);}
+  }
+
+  .pod-visual.animate {
+    animation: pulse 2s infinite;
+  }
+
+  .metrics { text-align: center; margin-top: 15px; }
+  .metrics p { margin: 8px 0; font-size: 1.1em; }
+
+  #statusBox {
+    background: rgba(0,255,255,0.08);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 15px;
+    font-family: monospace;
+    color: #a8ffff;
+    max-height: 100px;
+    overflow-y: auto;
+  }
+
+  canvas {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    margin-top: 20px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 15px;
+    background: linear-gradient(90deg, #00b4db, #0083b0);
+    color: white;
+    font-size: 0.9em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HydroSphere Lab 2.0</h1>
+  <p>Working Edition — Edible Water Pod Simulator</p>
+</header>
+
+<div class="container">
+  <div class="panel">
+    <h2>Control Panel</h2>
+    <label>Sodium Alginate (%) <span class="value" id="algVal">2.0</span></label>
+    <input type="range" id="alg" min="1" max="10" step="0.1" value="2">
+    <label>Calcium Lactate (%) <span class="value" id="calVal">2.0</span></label>
+    <input type="range" id="cal" min="1" max="10" step="0.1" value="2">
+    <label>pH Level <span class="value" id="phVal">7.0</span></label>
+    <input type="range" id="ph" min="3" max="10" step="0.1" value="7">
+    <label>Temperature (°C) <span class="value" id="tempVal">25</span></label>
+    <input type="range" id="temp" min="10" max="60" step="1" value="25">
+    <label>Reaction Time (s) <span class="value" id="timeVal">30</span></label>
+    <input type="range" id="time" min="5" max="60" step="1" value="30">
+    <button id="simulate">Run Simulation</button>
+  </div>
+
+  <div class="panel">
+    <h2>Results Dashboard</h2>
+    <div class="pod-visual" id="podVisual"></div>
+    <div class="metrics">
+      <p><strong>Membrane Strength:</strong> <span id="strength">0</span> / 100</p>
+      <p><strong>Gelation Rate:</strong> <span id="gel">0</span> / 100</p>
+      <p><strong>Biodegradability:</strong> <span id="bio">0</span> / 100</p>
+      <p><strong>Temp Stability:</strong> <span id="stab">0</span> / 100</p>
+    </div>
+    <canvas id="chart" width="350" height="300"></canvas>
+    <div id="statusBox">[System ready... awaiting experiment input]</div>
+  </div>
+</div>
+
+<footer>© 2025 HydroSphere Lab 2.0 | Simulation for Sustainability</footer>
+
+<!-- ✅ Chart.js loads before script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Live slider values
+  ['alg','cal','ph','temp','time'].forEach(id => {
+    const slider = document.getElementById(id);
+    const val = document.getElementById(id + 'Val');
+    slider.addEventListener('input', () => val.textContent = slider.value);
+  });
+
+  const ctx = document.getElementById('chart').getContext('2d');
+  const chart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['Membrane Strength', 'Gelation Rate', 'Biodegradability', 'Temp Stability'],
+      datasets: [{
+        label: 'Pod Performance',
+        data: [0,0,0,0],
+        borderColor: '#00e5ff',
+        backgroundColor: 'rgba(0,229,255,0.2)',
+        pointBackgroundColor: '#00e5ff'
+      }]
+    },
+    options: {
+      scales: {
+        r: {
+          angleLines: { color: 'rgba(255,255,255,0.2)' },
+          grid: { color: 'rgba(255,255,255,0.1)' },
+          pointLabels: { color: '#fff' },
+          suggestedMin: 0,
+          suggestedMax: 100
+        }
+      },
+      plugins: { legend: { labels: { color: '#fff' } } }
+    }
+  });
+
+  const simulate = document.getElementById('simulate');
+  const pod = document.getElementById('podVisual');
+  const status = document.getElementById('statusBox');
+
+  simulate.addEventListener('click', () => {
+    const alg = parseFloat(document.getElementById('alg').value);
+    const cal = parseFloat(document.getElementById('cal').value);
+    const ph = parseFloat(document.getElementById('ph').value);
+    const temp = parseFloat(document.getElementById('temp').value);
+    const time = parseFloat(document.getElementById('time').value);
+
+    // --- Simulation formulas ---
+    const strength = Math.max(0, Math.min(100, (alg * cal * 1.4) - Math.abs(ph - 7) * 3 + time * 0.2));
+    const gel = Math.max(0, Math.min(100, (alg + cal) * 5 - Math.abs(temp - 25) * 1.2 + time * 0.5));
+    const bio = Math.max(0, Math.min(100, 100 - (alg + cal) * 2.5 + Math.abs(ph - 7) * 3 - time * 0.3));
+    const stab = Math.max(0, Math.min(100, 100 - Math.abs(temp - 25) * 2));
+
+    // --- Update text metrics ---
+    document.getElementById('strength').textContent = strength.toFixed(1);
+    document.getElementById('gel').textContent = gel.toFixed(1);
+    document.getElementById('bio').textContent = bio.toFixed(1);
+    document.getElementById('stab').textContent = stab.toFixed(1);
+
+    // --- Update pod visual ---
+    pod.classList.remove('animate');
+    void pod.offsetWidth; // restart animation
+    pod.classList.add('animate');
+    pod.style.background = `radial-gradient(circle at 35% 35%, hsl(${bio}, 80%, 70%), hsl(${strength}, 90%, 40%))`;
+    pod.style.boxShadow = `0 0 50px hsl(${gel}, 90%, 60%)`;
+
+    // --- Update chart ---
+    chart.data.datasets[0].data = [strength, gel, bio, stab];
+    chart.update();
+
+    // --- Log messages ---
+    const msg = `[${new Date().toLocaleTimeString()}] Simulation complete — Strength: ${strength.toFixed(1)}, Gelation: ${gel.toFixed(1)}, Bio: ${bio.toFixed(1)}, Stability: ${stab.toFixed(1)}`;
+    status.innerHTML += `<br>${msg}`;
+    status.scrollTop = status.scrollHeight;
+  });
+});
+</script>
+</body>
+</html>
